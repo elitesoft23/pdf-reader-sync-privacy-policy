@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Reader &amp; Sync – EliteSoft</title>
+<meta name="description" content="A fast, offline-first PDF reader for students. Highlight, take notes, draw, and sync everything through your own Google Drive. No account needed to start.">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M20 14h17l9 9v27a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V17a3 3 0 0 1 3-3z' fill='%23fff'/%3E%3Cpath d='M37 14v9h9' fill='%23bfdbfe'/%3E%3Crect x='23' y='32' width='18' height='4' rx='2' fill='%232563eb'/%3E%3Crect x='23' y='40' width='12' height='4' rx='2' fill='%2393c5fd'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f8fc; --surface:#ffffff; --surface-2:#eef2fb; --text:#0f172a; --muted:#52607a;
+  --line:#e2e8f3; --brand:#2563eb; --brand-2:#4f46e5; --brand-ink:#ffffff;
+  --hl:#fde68a; --ok:#059669; --shadow:0 10px 30px rgba(30,64,175,.10);
+  --radius:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1020; --surface:#121935; --surface-2:#18214a; --text:#e8ecf8; --muted:#9aa7c7;
+    --line:#232d57; --brand:#6d9bff; --brand-2:#8b83ff; --brand-ink:#0b1020;
+    --hl:#a16207; --ok:#34d399; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1020; --surface:#121935; --surface-2:#18214a; --text:#e8ecf8; --muted:#9aa7c7;
+  --line:#232d57; --brand:#6d9bff; --brand-2:#8b83ff; --brand-ink:#0b1020;
+  --hl:#a16207; --ok:#34d399; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* nav */
+header.nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text)}
+.brand:hover{text-decoration:none}
+.logo{width:34px;height:34px;flex:none}
+.nav nav{display:flex;gap:6px;align-items:center}
+.nav nav a{color:var(--muted);padding:8px 12px;border-radius:10px;font-size:15px}
+.nav nav a:hover{background:var(--surface-2);color:var(--text);text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:600;
+  padding:13px 22px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.28);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);text-decoration:none;box-shadow:0 12px 26px rgba(37,99,235,.34)}
+.btn.ghost{background:var(--surface);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--surface-2)}
+@media(max-width:720px){.nav nav a.hide-sm{display:none}}
+
+/* hero */
+.hero{padding:64px 0 40px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto -10%;height:520px;z-index:-1;
+  background:radial-gradient(600px 300px at 20% 20%,color-mix(in srgb,var(--brand) 22%,transparent),transparent 70%),
+             radial-gradient(500px 300px at 85% 10%,color-mix(in srgb,var(--brand-2) 20%,transparent),transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--brand);
+  background:var(--surface);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;margin:16px 0 16px;letter-spacing:-.025em}
+h1 span{background:linear-gradient(135deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:var(--muted);max-width:34em;margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.chips{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:14px}
+.chips b{color:var(--ok)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:36px}}
+
+/* phone mock */
+.phone{width:min(300px,78vw);margin:0 auto;border-radius:38px;padding:10px;background:linear-gradient(160deg,#1e293b,#0f172a);
+  box-shadow:0 30px 60px rgba(15,23,42,.35);transform:rotate(2.5deg)}
+.screen{border-radius:30px;background:var(--surface);overflow:hidden;aspect-ratio:9/17;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+.bar i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:6px}
+.page{flex:1;padding:18px 18px 8px;font-size:11px;line-height:1.9;color:var(--muted)}
+.page .ln{height:8px;border-radius:4px;background:var(--line);margin:11px 0}
+.page .hl{background:var(--hl);opacity:.9}
+.page .ul{background:none;border-bottom:3px solid var(--brand);border-radius:0;height:7px}
+.page .note{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);
+  padding:6px 9px;border-radius:10px;font-size:11px;color:var(--text);margin:4px 0}
+.tools{display:flex;gap:10px;justify-content:center;padding:12px;border-top:1px solid var(--line);background:var(--surface-2)}
+.tools b{width:30px;height:30px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:14px}
+.tools b.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* sections */
+section{padding:64px 0}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+.sub{color:var(--muted);max-width:40em;margin:0 0 36px;font-size:17px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:14px;
+  background:color-mix(in srgb,var(--brand) 14%,transparent)}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+
+.band{background:var(--surface);border-block:1px solid var(--line)}
+.steps{display:grid;gap:16px;grid-template-columns:repeat(3,1fr);counter-reset:s}
+@media(max-width:800px){.steps{grid-template-columns:1fr}}
+.step{position:relative;padding:22px 22px 22px 22px;border-radius:var(--radius);background:var(--bg);border:1px solid var(--line)}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+  background:var(--brand);color:var(--brand-ink);font-weight:700;margin-bottom:12px}
+.step h3{margin:0 0 6px;font-size:18px}.step p{margin:0;color:var(--muted);font-size:15px}
+.callout{margin-top:22px;padding:18px 20px;border-radius:var(--radius);border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));
+  background:color-mix(in srgb,var(--ok) 9%,var(--surface));color:var(--text);font-size:15px}
+
+/* faq */
+details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--brand);font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:10px 0 0;color:var(--muted)}
+
+/* policy */
+.policy{display:grid;grid-template-columns:230px 1fr;gap:40px;align-items:start}
+@media(max-width:860px){.policy{grid-template-columns:minmax(0,1fr)}}
+.policy>*{min-width:0}
+.toc{position:sticky;top:84px;font-size:14px}
+@media(max-width:860px){.toc{position:static}}
+.toc a{display:block;padding:6px 0;color:var(--muted)}
+.toc a:hover{color:var(--brand);text-decoration:none}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(20px,4vw,40px);box-shadow:var(--shadow)}
+.doc h3{margin:30px 0 8px;font-size:20px}
+.doc h3:first-of-type{margin-top:6px}
+.doc p,.doc li{color:var(--muted)}
+.doc ul{padding-left:20px}
+.doc strong{color:var(--text)}
+.doc code,.callout code{overflow-wrap:anywhere;word-break:break-word}
+.doc{overflow-wrap:anywhere}
+.meta{font-size:14px;color:var(--muted);margin:0 0 6px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--text);background:var(--surface-2)}
+td{color:var(--muted)}
+.scroll{overflow-x:auto}
+
+footer{padding:36px 0 56px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+footer a{color:var(--muted)}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:8px;background:var(--surface);padding:8px 12px;border-radius:8px;z-index:50}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 60%,transparent);outline-offset:2px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="PDF Reader &amp; Sync – home">
+      <!-- LOGO PLACEHOLDER: replace this inline SVG with your final logo (keep width/height 34). -->
+      <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="App logo">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+        <rect width="64" height="64" rx="16" fill="url(#g)"/>
+        <path d="M20 14h17l9 9v27a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V17a3 3 0 0 1 3-3z" fill="#fff"/>
+        <path d="M37 14v9h9" fill="#bfdbfe"/>
+        <rect x="23" y="32" width="18" height="4" rx="2" fill="#2563eb"/>
+        <rect x="23" y="40" width="12" height="4" rx="2" fill="#93c5fd"/>
+      </svg>
+      <span>PDF Reader &amp; Sync</span>
+    </a>
+    <nav aria-label="Main">
+      <a class="hide-sm" href="#features">Features</a>
+      <a class="hide-sm" href="#sync">Sync</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<!-- HERO -->
+<div class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">📚 Made for students</span>
+      <h1>Read, mark up and <span>sync your PDFs</span> — on your own Drive.</h1>
+      <p class="lead">A fast, offline-first PDF reader. Highlight, underline, add notes, draw, and pick up on another device exactly where you left off. No account needed to start, and no servers storing your files.</p>
+      <div class="cta">
+        <!-- Replace # with your Google Play listing URL when it is live. -->
+        <a class="btn" href="#" id="play">Get it on Google Play</a>
+        <a class="btn ghost" href="#features">See features</a>
+      </div>
+      <div class="chips">
+        <span><b>✓</b> Free</span><span><b>✓</b> Works offline</span><span><b>✓</b> Android &amp; Windows</span><span><b>✓</b> No ads</span>
+      </div>
+    </div>
+    <div aria-hidden="true">
+      <div class="phone"><div class="screen">
+        <div class="bar"><span>Pride and Prejudice</span><span><i></i>Synced</span></div>
+        <div class="page">
+          <div class="ln" style="width:92%"></div>
+          <div class="ln hl" style="width:78%"></div>
+          <div class="ln" style="width:88%"></div>
+          <div class="ln ul" style="width:64%"></div>
+          <span class="note">📝 Check this for Friday's essay</span>
+          <div class="ln" style="width:90%"></div>
+          <div class="ln hl" style="width:58%"></div>
+          <div class="ln" style="width:84%"></div>
+          <div class="ln" style="width:70%"></div>
+        </div>
+        <div class="tools"><b>✋</b><b class="on">🖍</b><b>U</b><b>✎</b><b>↶</b></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="wrap">
+    <h2>Everything a study session needs</h2>
+    <p class="sub">Open a PDF and start working. The tools stay out of the way until you need them.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">🖍</div><h3>Highlight &amp; underline</h3><p>Select text to highlight, underline, strike through or squiggle it. Pick your colour, change it later.</p></div>
+      <div class="card"><div class="ico">📝</div><h3>Notes &amp; comments</h3><p>Attach a note to any mark or a spot on the page. A small icon in the margin keeps it findable.</p></div>
+      <div class="card"><div class="ico">✏️</div><h3>Draw freely</h3><p>Pen, marker, shapes and text for diagrams and working-outs, with undo and redo whenever you slip.</p></div>
+      <div class="card"><div class="ico">🔖</div><h3>Bookmarks &amp; all-marks list</h3><p>See every highlight, note, bookmark and drawing in one list and jump straight to its page.</p></div>
+      <div class="card"><div class="ico">🔒</div><h3>Protected PDFs</h3><p>Open password-protected files. Passwords stay on your device and are never synced.</p></div>
+      <div class="card"><div class="ico">📤</div><h3>Share your way</h3><p>Send the original, or an annotated copy with your highlights and drawings baked in.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SYNC -->
+<section id="sync" class="band">
+  <div class="wrap">
+    <h2>Sync without a server</h2>
+    <p class="sub">Signing in is optional. If you do, your marks, reading progress and PDFs are kept in a hidden app folder of <em>your own</em> Google Drive.</p>
+    <div class="steps">
+      <div class="step"><h3>Read offline</h3><p>Everything works with no internet and no account. Your library lives on your device.</p></div>
+      <div class="step"><h3>Sign in with Google</h3><p>Optional. Tap “Continue with Google” whenever you want to sync, or skip it forever.</p></div>
+      <div class="step"><h3>Pick up anywhere</h3><p>Sign in on another device and download your books. Marks and progress come with them.</p></div>
+    </div>
+    <div class="callout"><strong>Your files, your Drive.</strong> We ask for one narrow permission, <code>drive.appdata</code>. It lets the app use its own hidden folder only. It cannot see, open or change any other file in your Drive, and we run no servers that receive your data.</div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <p class="sub">Short answers to the usual ones.</p>
+    <details><summary>Do I need to sign in?</summary><p>No. Reading, highlighting, notes and drawing all work without an account. Sign in only if you want to sync between devices.</p></details>
+    <details><summary>Where are my PDFs stored when I sync?</summary><p>In a hidden application-data folder inside your own Google Drive. It counts toward your Drive storage, and you can remove files from the cloud inside the app at any time.</p></details>
+    <details><summary>Can the developer see my files?</summary><p>No. There is no EliteSoft server in the middle. Data goes between your device and your Google Drive only.</p></details>
+    <details><summary>What if I edit the same PDF on two devices?</summary><p>Marks are merged per item, newest change wins. When both sides changed the same mark, it is flagged so you can check it. The app also keeps recent backups of the marks file.</p></details>
+    <details><summary>How do I stop syncing and delete my data?</summary><p>Sign out in Settings, remove books from the cloud in the library, and optionally revoke access at <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>. See the <a href="#privacy">privacy policy</a> for details.</p></details>
+  </div>
+</section>
+
+<!-- PRIVACY POLICY -->
+<section id="privacy" class="band">
+  <div class="wrap">
+    <h2>Privacy Policy</h2>
+    <p class="sub">Plain language, no tricks. Last updated: <time datetime="2026-12-04">4 December 2026</time>.</p>
+    <div class="policy">
+      <aside class="toc" aria-label="Privacy sections">
+        <a href="#p-summary">Summary</a><a href="#p-data">Data we handle</a><a href="#p-google">Google permission</a>
+        <a href="#p-use">How data is used</a><a href="#p-share">Sharing</a><a href="#p-control">Your control</a>
+        <a href="#p-security">Security</a><a href="#p-kids">Children</a><a href="#p-changes">Changes</a><a href="#p-contact">Contact</a>
+      </aside>
+      <article class="doc">
+        <h3 id="p-summary">Summary</h3>
+        <p>PDF Reader &amp; Sync (“the app”) is published by <strong>EliteSoft23</strong>. Your PDFs and annotations stay on your device. If you choose to sign in with Google, they are also stored in a hidden folder of your own Google Drive. We do not run servers that collect your files, we do not sell data, and the app shows no ads.</p>
+
+        <h3 id="p-data">Data the app handles</h3>
+        <div class="scroll"><table>
+          <tr><th>Data</th><th>Where it is</th><th>Why</th></tr>
+          <tr><td>PDF files you open</td><td>On your device. Copied to your own Google Drive only if you turn on sync for that book.</td><td>Reading and cross-device access.</td></tr>
+          <tr><td>Highlights, notes, bookmarks, drawings, reading progress</td><td>On your device, and in your Google Drive app folder if you sign in.</td><td>To restore and sync your work.</td></tr>
+          <tr><td>Google account name, email and photo</td><td>Shown in Settings; kept on your device while signed in.</td><td>To show which account is syncing.</td></tr>
+          <tr><td>PDF passwords</td><td>In memory; optionally in your device’s secure storage if you choose “Remember on this device”. Never synced.</td><td>To reopen protected files.</td></tr>
+          <tr><td>Sign-in tokens</td><td>In your device’s secure storage (Windows version) or managed by Google Play services (Android).</td><td>To keep you signed in.</td></tr>
+        </table></div>
+        <p>The app does not include advertising or third-party analytics SDKs and does not collect your location, contacts, or device identifiers for tracking.</p>
+
+        <h3 id="p-google">Google permission (Drive)</h3>
+        <p>Sign-in is optional. When you sign in, the app asks for one Google Drive permission: <strong><code>https://www.googleapis.com/auth/drive.appdata</code></strong>. This gives the app access only to its own hidden “application data” folder in your Drive. It does <strong>not</strong> allow the app to see, read, edit or delete any other file in your Drive. We use it only to store and read the files described above (marks, reading progress, library index, and PDFs you choose to sync).</p>
+        <p>The app’s use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+        <h3 id="p-use">How data is used</h3>
+        <ul>
+          <li>To display your PDFs and annotations.</li>
+          <li>To sync marks, progress and chosen PDFs between your own devices through your own Google Drive.</li>
+          <li>We do not use your data for advertising, profiling, or to train any models, and no human at EliteSoft23 reads it.</li>
+        </ul>
+
+        <h3 id="p-share">Sharing</h3>
+        <p>We do not sell or share your data. Your data is exchanged only between your device and Google Drive, which is governed by <a href="https://policies.google.com/privacy" rel="noopener">Google’s Privacy Policy</a>. When you use the share button, the file goes where you send it, using your device’s share sheet.</p>
+
+        <h3 id="p-control">Your control</h3>
+        <ul>
+          <li><strong>Use without an account:</strong> skip sign-in; nothing leaves your device.</li>
+          <li><strong>Sign out:</strong> Settings → Sign out stops syncing on that device.</li>
+          <li><strong>Remove from cloud:</strong> in the library, choose “Remove from cloud” on a book to delete its copy and marks from your Drive app folder. Removing a book from a device does not touch the cloud copy.</li>
+          <li><strong>Revoke access:</strong> at <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a> you can remove the app’s access, and clear its stored data from Drive settings (Manage apps).</li>
+          <li><strong>Delete local data:</strong> uninstall the app or clear its storage.</li>
+        </ul>
+
+        <h3 id="p-security">Security</h3>
+        <p>Transfers to Google Drive use HTTPS. Downloaded PDFs are checked against their fingerprint (SHA-256) before use. Sign-in tokens and optional saved passwords use your device’s secure storage. No method is perfectly secure, so keep your device and Google account protected.</p>
+
+        <h3 id="p-kids">Children</h3>
+        <p>The app is a general-purpose reader and does not knowingly collect personal information from children. Signing in with Google is subject to Google’s own age requirements.</p>
+
+        <h3 id="p-changes">Changes to this policy</h3>
+        <p>If this policy changes, the new version and date will appear on this page. Material changes will also be noted in the app’s release notes.</p>
+
+        <h3 id="p-contact">Contact</h3>
+        <p>Questions or requests: <a href="mailto:YOUR_EMAIL@example.com">YOUR_EMAIL@example.com</a><br>
+        Publisher: EliteSoft23</p>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="y">2026</span> EliteSoft23. All rights reserved.</span>
+    <span><a href="#features">Features</a> · <a href="#faq">FAQ</a> · <a href="#privacy">Privacy</a></span>
+  </div>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+</body>
+</html>
